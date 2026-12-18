@@ -4,11 +4,14 @@ plugins {
 }
 
 android {
-    kotlinOptions {
+    compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+}
+
+kotlinOptions {
     jvmTarget = '17'
-    }
-    namespace 'com.findphone.whistle'
-    compileSdk 35
+}
 
     defaultConfig {
         applicationId 'com.findphone.whistle'
