@@ -1,20 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-    <uses-permission android:name="android.permission.CAMERA"/>
-    <uses-permission android:name="android.permission.FLASHLIGHT"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
-
-    <uses-feature android:name="android.hardware.camera.flash" android:required="false"/>
-
     <application
         android:allowBackup="false"
         android:label="Найди телефон по свисту"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.findphone.whistle.MainActivity"
             android:exported="true">
 
             <intent-filter>
@@ -24,4 +16,5 @@
 
         </activity>
     </application>
+
 </manifest>
