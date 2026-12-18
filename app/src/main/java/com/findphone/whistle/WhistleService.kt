@@ -20,7 +20,9 @@ class WhistleService : Service() {
 
     private val sampleRate = 44100
 
-    override fun onBind(intent: Intent?): IBinder? = null
+    override fun onBind(intent: Intent?): IBinder? {
+        return null
+    }
 
     override fun onStartCommand(
         intent: Intent?,
@@ -32,7 +34,9 @@ class WhistleService : Service() {
 
         if (!running) {
             running = true
-            Thread { listen() }.start()
+            Thread {
+                listen()
+            }.start()
         }
 
         return START_STICKY
@@ -52,11 +56,13 @@ class WhistleService : Service() {
                 .createNotificationChannel(notificationChannel)
         }
 
-        val notification = if (Build.VERSION.SDK_INT >= 26) {
+        val builder = if (Build.VERSION.SDK_INT >= 26) {
             Notification.Builder(this, channel)
         } else {
             Notification.Builder(this)
         }
+
+        val notification = builder
             .setContentTitle("Найди телефон по свисту")
             .setContentText("Микрофон слушает окружающие звуки")
             .setSmallIcon(android.R.drawable.ic_lock_silent_mode_off)
@@ -108,9 +114,15 @@ class WhistleService : Service() {
             var detections = 0
 
             while (running) {
-                val count = audio.read(buffer, 0, buffer.size)
+                val count = audio.read(
+                    buffer,
+                    0,
+                    buffer.size
+                )
 
-                if (count != buffer.size) continue
+                if (count != buffer.size) {
+                    continue
+                }
 
                 if (isWhistle(buffer)) {
                     detections++
@@ -140,7 +152,9 @@ class WhistleService : Service() {
 
         val rms = sqrt(total / samples.size)
 
-        if (rms < 700) return false
+        if (rms < 700) {
+            return false
+        }
 
         var strongest = 0.0
 
@@ -157,7 +171,8 @@ class WhistleService : Service() {
                 s1 = s0
             }
 
-            val power = s1 * s1 + s2 * s2 - coeff * s1 * s2
+            val power =
+                s1 * s1 + s2 * s2 - coeff * s1 * s2
 
             if (power > strongest) {
                 strongest = power
@@ -168,12 +183,18 @@ class WhistleService : Service() {
     }
 
     private fun startAlarm() {
-        if (alarmStarted) return
+        if (alarmStarted) {
+            return
+        }
 
         alarmStarted = true
 
         try {
-            alarm = ToneGenerator(AudioManager.STREAM_ALARM, 100)
+            alarm = ToneGenerator(
+                AudioManager.STREAM_ALARM,
+                100
+            )
+
             alarm?.startTone(
                 ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD,
                 30000
@@ -182,7 +203,8 @@ class WhistleService : Service() {
         }
 
         try {
-            val vibrator = getSystemService(Vibrator::class.java)
+            val vibrator =
+                getSystemService(Vibrator::class.java)
 
             if (Build.VERSION.SDK_INT >= 26) {
                 vibrator?.vibrate(
@@ -193,25 +215,32 @@ class WhistleService : Service() {
                 )
             } else {
                 @Suppress("DEPRECATION")
-                vibrator?.vibrate(longArrayOf(0, 500, 300), 0)
+                vibrator?.vibrate(
+                    longArrayOf(0, 500, 300),
+                    0
+                )
             }
         } catch (_: Exception) {
         }
     }
 
     private fun flashLight() {
-        if (System.currentTimeMillis() - lastFlash < 500) return
+        if (System.currentTimeMillis() - lastFlash < 500) {
+            return
+        }
 
         lastFlash = System.currentTimeMillis()
 
         try {
-            val manager = getSystemService(CameraManager::class.java)
+            val manager =
+                getSystemService(CameraManager::class.java)
 
             if (cameraId == null) {
                 cameraId = manager.cameraIdList.firstOrNull {
                     manager.getCameraCharacteristics(it)
-                        .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE)
-                        == true
+                        .get(
+                            android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE
+                        ) == true
                 }
             }
 
@@ -219,6 +248,7 @@ class WhistleService : Service() {
                 torchOn = !torchOn
                 manager.setTorchMode(it, torchOn)
             }
+
         } catch (_: Exception) {
         }
     }
@@ -240,6 +270,8 @@ class WhistleService : Service() {
         } catch (_: Exception) {
         }
 
+        alarm = null
+
         try {
             getSystemService(Vibrator::class.java)?.cancel()
         } catch (_: Exception) {
@@ -253,8 +285,7 @@ class WhistleService : Service() {
         } catch (_: Exception) {
         }
 
-        alarm = null
-        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopForeground(true)
 
         super.onDestroy()
     }
